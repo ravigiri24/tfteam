@@ -153,6 +153,9 @@ export class UserManagementComponent implements OnInit {
           ) {
             this.share.setRolesForSalesOfficer(res?.data?.data?.staff_role);
           }
+              if (  res?.data?.data?.staff_role == 'TERRITORY_MANAGER'){
+            this.share.setRolesFortMAccount(res?.data?.data?.staff_role);
+              }
         }
       },
       (error: any) => {},

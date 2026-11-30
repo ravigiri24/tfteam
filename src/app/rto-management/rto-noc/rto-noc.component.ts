@@ -370,6 +370,7 @@ export class RtoNocComponent implements OnInit {
   keyList: any = [
     { key: 'TF Code', value: 'registractionNo', type: 'INPUT' },
         { key: 'Noc Availaible ', value: 'isNoc', type: 'CONDITIONAL' },
+    { key: 'Registration Number', getFromObj:true,objName:'purchasedetail',value: 'registrationNumber', type: 'INPUT' },
     { key: 'Is Sold ', value: 'isSold', type: 'CONDITIONAL' },
     { key: 'Manufactoring', value: 'yearOfManufactoring', type: 'INPUT' },
     { key: 'Hours', value: 'hours', type: 'INPUT' },

@@ -34,6 +34,16 @@ export class TransportManagementComponent implements OnInit {
   transportList: any = [];
   transportDirection: 'Inward' | 'Outward' = 'Inward';
   private listRequestId = 0;
+  private readonly startOutwardButton = {
+    name: 'Start Outward',
+    action: 'startOutward',
+    image: './././assets/images/transfer.png',
+  };
+  private readonly allotStoreButton = {
+    name: 'Allot Store',
+    action: 'allotHistory',
+    image: './././assets/images/assign.png',
+  };
 
   async openOutwardHistory() {
     const modal = await this.modalCtrl.create({
@@ -43,17 +53,7 @@ export class TransportManagementComponent implements OnInit {
     await modal.present();
   }
     async searchTractor() {
-       let buttonArray = JSON.parse(JSON.stringify(this.buttonArray))
-       buttonArray.push({
-      name: 'Allot Store',
-      action: 'allotHistory',
-      image: './././assets/images/assign.png',
-    },
-  {
-      name: 'Start Outward',
-      action: 'startOutward',
-      image: './././assets/images/transfer.png',
-    })
+       const buttonArray = this.storeButtons.map(button => ({ ...button }));
      
         const modal = await this.modalCtrl.create({
           component: SearchTractorWithTfCodeComponent,
@@ -78,14 +78,19 @@ export class TransportManagementComponent implements OnInit {
       }
   ionViewWillEnter() {
     this.refreshList();
+    this.getWareHouseList()
   }
 
-  changeTransportDirection(direction: 'Inward' | 'Outward') {
-    if (direction === this.transportDirection) return;
-    this.transportDirection = direction;
+  changeTransportSelection(selection: string | number) {
+    if (selection === 'Inward' || selection === 'Outward') {
+      this.selectedStore = null;
+      this.transportDirection = selection;
+    } else {
+      this.selectedStore = selection;
+    }
     this.refreshList();
   }
-        buttonArray: any = [
+        private readonly inwardButtons = [
  {
       name: 'Add Transport Cost',
       action: 'addTransportCost',
@@ -113,6 +118,13 @@ export class TransportManagementComponent implements OnInit {
       image: './././assets/images/deleted.png',
     },
   ];
+  private readonly outwardButtons = [...this.inwardButtons, this.startOutwardButton];
+  private readonly storeButtons = [...this.outwardButtons, this.allotStoreButton];
+
+  get buttonArray() {
+    if (this.selectedStore != null) return this.storeButtons;
+    return this.transportDirection === 'Outward' ? this.outwardButtons : this.inwardButtons;
+  }
      keyList: any = [
     { key: 'Model', value: 'name', type: 'INPUT' },
         { key: 'TF Code', value: 'registractionNo', type: 'INPUT' },
@@ -122,6 +134,11 @@ export class TransportManagementComponent implements OnInit {
     { key: 'Hours', value: 'hours', type: 'INPUT' },
     { key: 'Engine Number', getFromObj:true,objName:'purchasedetail',value: 'engineNumber', type: 'INPUT' },
     { key: 'Chassis Number', getFromObj:true,objName:'purchasedetail',value: 'chasisNumber', type: 'INPUT' },
+    { key: 'Park Location', getFromObj:true,objName:'purchasedetail',value: 'parkLocation', type: 'INPUT' },
+    { key: 'Type Of Purchase', getFromObj:true,objName:'purchasedetail',value: 'typeOfPurchaseName', type: 'INPUT' },
+    { key: 'Dealer Name', getFromObj:true,objName:'purchasedetail',value: 'dealerName', type: 'INPUT' },
+    { key: 'Owner Name(Other)', getFromObj:true,objName:'purchasedetail',value: 'nameOfSeller', type: 'INPUT' },
+
     { key: 'Registered Date', value: 'createdOn', type: 'DATE' },
   ];
   search={
@@ -136,6 +153,28 @@ export class TransportManagementComponent implements OnInit {
 
     console.log('actionEventCall', e);
     
+  }
+  warehouseList: { id: string | number; name: string }[] = [];
+  selectedStore: string | number | null = null;
+
+  getWareHouseList() {
+    const staffDetails = JSON.parse(this.share.get_staff() || 'null');
+    const obj = {
+      ...this.share.getListObj('warehouselocation', false, [], true),
+      storeId: staffDetails?.storeId,
+    };
+
+    this.api.postapi('getList', obj).subscribe({
+      next: (res: any) => {
+        this.warehouseList = Array.isArray(res?.data) ? [...res.data].reverse() : [];
+      },
+      error: () => this.share.presentToast('Unable to load stores. Please try again.'),
+    });
+  }
+
+  getAllTractorListStorewise(loadingMsg = 'Loading...') {
+    if (this.selectedStore == null) return;
+    this.loadTransportList('getTractorsListStoreWise', loadingMsg);
   }
       async viewImage(image:any){
         const modal = await this.modalCtrl.create({
@@ -206,12 +245,15 @@ export class TransportManagementComponent implements OnInit {
     this.loadTransportList('getOutwardTransportTractor', loadingMsg);
   }
 
-  private loadTransportList(endpoint: 'getTractorList' | 'getOutwardTransportTractor', loadingMsg: string) {
+  private loadTransportList(
+    endpoint: 'getTractorList' | 'getOutwardTransportTractor' | 'getTractorsListStoreWise',
+    loadingMsg: string
+  ) {
     const requestId = ++this.listRequestId;
     this.staffDetails = JSON.parse(this.share.get_staff() || 'null');
     const obj = {
       operate: this.staffDetails?.staffCode,
-      isLive: false,
+      ...(endpoint === 'getTractorsListStoreWise' ? { store_id: this.selectedStore } : { isLive: false }),
     };
     this.share.showLoading(loadingMsg);
     this.transportList = [];
@@ -225,10 +267,23 @@ export class TransportManagementComponent implements OnInit {
         this.transportList = endpoint === 'getTractorList'
           ? this.backupList.filter((tractor: any) => tractor?.tractor_status === 'AT_TRANSPORT')
           : this.backupList;
+        if (endpoint === 'getTractorsListStoreWise') {
+          this.transportList = this.backupList.filter(
+            (tractor: any) => tractor?.isSold == 0 && tractor.tractor_status !== 'ARCHIVED'
+          );
+        }
         this.transportList.forEach((tractor: any) => {
-          const beforeService = tractor.rawImages?.filter((image: any) => image.imageGroup === 'BEFORE_SERVICE');
-          tractor.beforeServiceImages = beforeService;
-          if (beforeService?.length) tractor.imageUrlUrl = beforeService[0]?.imageUrlUrl;
+          if (endpoint === 'getTractorsListStoreWise') {
+            this.share.getImagesToShowPut(tractor);
+          } else {
+            const beforeService = tractor.rawImages?.filter((image: any) => image.imageGroup === 'BEFORE_SERVICE');
+            tractor.beforeServiceImages = beforeService;
+            if (beforeService?.length) tractor.imageUrlUrl = beforeService[0]?.imageUrlUrl;
+          }
+          if (tractor.purchasedetail) {
+            tractor.purchasedetail.typeOfPurchaseName = tractor.purchasedetail.typeOfPurchaseDetails?.name;
+            tractor.purchasedetail.dealerName = tractor.purchasedetail.dealerDetails?.name;
+          }
         });
       },
       error: () => {
@@ -302,7 +357,9 @@ export class TransportManagementComponent implements OnInit {
     // }
   }
   refreshList(loadingMsg = 'Loading...') {
-    if (this.transportDirection === 'Outward') {
+    if (this.selectedStore != null) {
+      this.getAllTractorListStorewise(loadingMsg);
+    } else if (this.transportDirection === 'Outward') {
       this.getOutwardTransportTractor(loadingMsg);
     } else {
       this.getTractorList(loadingMsg);

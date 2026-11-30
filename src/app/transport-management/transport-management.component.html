@@ -14,10 +14,11 @@
   <ion-toolbar>
     <ion-label class="top_heading">
       <div class="left_text">
-        <ion-select class="selected_ddl" aria-label="Transport direction" [value]="transportDirection"
-          (ionChange)="changeTransportDirection($event.detail.value)">
+        <ion-select class="selected_ddl" aria-label="Transport direction or store" [value]="selectedStore ?? transportDirection"
+          (ionChange)="changeTransportSelection($event.detail.value)">
           <ion-select-option value="Inward">Inward</ion-select-option>
           <ion-select-option value="Outward">Outward</ion-select-option>
+          <ion-select-option *ngFor="let store of warehouseList" [value]="store.id">{{store.name}}</ion-select-option>
         </ion-select>
         <b class="total-number">{{transportList?.length}}</b>
       </div>

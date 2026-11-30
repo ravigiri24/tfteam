@@ -94,6 +94,10 @@ const routes: Routes = [
     path: 'tarritory-manager',
   loadChildren: () => import('./tarritory-manager/tarritory-manager-module').then(m => m.TarritoryManagerModule)
   },
+            {
+    path: 'tm-account',
+  loadChildren: () => import('./tm-account/tm-account.module').then(m => m.TmAccountModule)
+  },
   // { path: 'home', component: HomeComponent},
   // { path: 'user-management', component: UserManagementComponent},
   // { path: 'follow-up-management', component: FollowUpManagementComponent},

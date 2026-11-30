@@ -1,0 +1,36 @@
+
+<ion-tabs>
+  <ion-tab-bar slot="bottom" class="custom-tab-bar {{activeTabsColor}}">
+    <!-- <ion-tab-button tab="Dashboard" (click)="goToPage('Dashboard')" [class.active]="selectedTab === 'Dashboard'">
+      <div class="icon-wrapper" [class.selected]="selectedTab === 'Dashboard'">
+        <ion-icon name="list-circle-outline" *ngIf="selectedTab !== 'Dashboard'"></ion-icon>
+        <ion-icon name="list-circle" *ngIf="selectedTab === 'Dashboard'"></ion-icon>
+      </div>
+      <span class="inner_text">Dashboard</span>
+    </ion-tab-button> -->
+      <ion-tab-button tab="TM_TractorList" (click)="goToPage('TM_TractorList')" [class.active]="selectedTab === 'TM_TractorList'">
+      <div class="icon-wrapper" [class.selected]="selectedTab === 'TM_TractorList'">
+        <ion-icon name="bag-outline" *ngIf="selectedTab !== 'TM_TractorList'"></ion-icon>
+        <ion-icon name="bag" *ngIf="selectedTab === 'TM_TractorList'"></ion-icon>
+      </div>
+      <span class="inner_text">Tractors</span>
+    </ion-tab-button>
+       <ion-tab-button tab="TM_DASHBOARD" (click)="goToPage('TM_DASHBOARD')" [class.active]="selectedTab === 'TM_DASHBOARD'">
+      <div class="icon-wrapper" [class.selected]="selectedTab === 'TM_DASHBOARD'">
+        <ion-icon name="file-tray-stacked-outline" *ngIf="selectedTab !== 'TM_DASHBOARD'"></ion-icon>
+        <ion-icon name="file-tray-stacked" *ngIf="selectedTab === 'TM_DASHBOARD'"></ion-icon>
+      </div>
+      <span class="inner_text">Dashboard</span>
+    </ion-tab-button>
+    
+    <ion-tab-button tab="User" (click)="goToPage('User')" [class.active]="selectedTab === 'User'">
+      <div class="icon-wrapper" [class.selected]="selectedTab === 'User'">
+        <ion-icon name="person-circle-outline" *ngIf="selectedTab !== 'User'"></ion-icon>
+        <ion-icon name="person-circle" *ngIf="selectedTab === 'User'"></ion-icon>
+      </div>
+      <span class="inner_text">User</span>
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>
+
+

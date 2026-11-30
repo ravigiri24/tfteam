@@ -142,7 +142,35 @@ export class ShareService {
 
     this.set_staff_detail_session(userde);
   }
+  setRolesFortMAccount(staff_role: any) {
+   
+    let user: any = this.get_staff();
+    let userde = JSON.parse(user);
 
+    userde.defaultRole = staff_role;
+    userde.defaultRole = staff_role;
+    userde.isMultiRole = 1;
+    if (!userde.currentRole) {
+      userde.currentRole = staff_role;
+    }
+    userde.isStoreOnlyAccess = true;
+    let storeList = this.get_sales_officer_storeList();
+    if (storeList != null) {
+      userde.allotedStore = JSON.parse(storeList);
+    }
+
+    userde.multiroles = JSON.stringify([
+      staff_role,
+      'LEAD_MANAGEMENT',
+      'SELL_DEPARTMENT',
+      'FINANCE_DEPARTMENT',
+      'TM_ACCOUNT'
+
+
+    ]);
+
+    this.set_staff_detail_session(userde);
+  }
   get_staff() {
     return localStorage.getItem('userDetails') || null;
   }
@@ -582,6 +610,12 @@ export class ShareService {
               '/account-department/account-tractor',
             ]);
           }
+            else if (userde?.staff_role == 'TM_ACCOUNT') {
+            this.router.navigate([
+              '/tm-account/tm-account-dashboard',
+            ]);
+          }
+
         } else {
           if (userde?.currentRole == 'DIGITAL') {
             this.router.navigate(['/digital/customer-management']);
@@ -632,6 +666,11 @@ export class ShareService {
                  else if (userde?.currentRole == 'ACCOUNT-DEPARTMENT') {
             this.router.navigate([
               '/account-department/account-tractor',
+            ]);
+          }
+              else if (userde?.currentRole == 'TM_ACCOUNT') {
+            this.router.navigate([
+              '/tm-account/tm-account-dashboard',
             ]);
           }
         }
