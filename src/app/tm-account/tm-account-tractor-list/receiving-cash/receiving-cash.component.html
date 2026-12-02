@@ -1,0 +1,63 @@
+<app-common-header title="Receiving Cash" listColorClass="fourthColor" [showCount]="false"
+  [headerDisplayArray]="headerActions" (actionEventHeader)="dismiss()">
+</app-common-header>
+
+<ion-content class="cash-content">
+  <form [formGroup]="cashForm" class="cash-form">
+    <section class="cash-card" aria-label="Cash details">
+      <div class="cash-section-heading">
+        <span><strong>TF Code: {{ tractorDetails?.registractionNo || 'Unassigned' }}</strong></span>
+      </div>
+      <div class="global_input_block cash-input-block">
+        <ion-input label="Customer Name" fill="outline" labelPlacement="stacked"
+          formControlName="customer_name"></ion-input>
+      </div>
+      <div class="global_input_block cash-input-block">
+        <ion-input label="Customer Mobile" fill="outline" labelPlacement="stacked" type="tel"
+          formControlName="customer_mobile"></ion-input>
+      </div>
+      <div class="global_input_block cash-input-block">
+        <ion-select label="Receiving Type" fill="outline" labelPlacement="stacked" formControlName="receiving_type">
+          <ion-select-option value="Booking">Booking</ion-select-option>
+          <ion-select-option value="Purchase">Purchase</ion-select-option>
+        </ion-select>
+      </div>
+      <div class="global_input_block cash-input-block">
+        <ion-input label="Received Date" fill="outline" labelPlacement="stacked" type="date"
+          formControlName="received_date"></ion-input>
+      </div>
+      <div class="global_input_block cash-input-block">
+        <ion-select label="Payment Mode" fill="outline" labelPlacement="stacked" formControlName="payment_mode">
+          <ion-select-option value="Bank Transfer">Bank Transfer</ion-select-option>
+          <ion-select-option value="Cash">Cash</ion-select-option>
+          <ion-select-option value="UPI">UPI</ion-select-option>
+        </ion-select>
+      </div>
+      <div class="global_input_block cash-input-block">
+        <ion-input label="Payment Detail" fill="outline" labelPlacement="stacked"
+          formControlName="paymentDetail"></ion-input>
+      </div>
+      <div class="global_input_block cash-input-block">
+        <ion-input label="Cash Amount" fill="outline" labelPlacement="stacked" type="number" inputmode="decimal"
+          formControlName="cash_amount"></ion-input>
+      </div>
+      <div class="global_input_block cash-input-block">
+        <ion-textarea label="Remark" fill="outline" labelPlacement="stacked" [autoGrow]="true"
+          formControlName="remark"></ion-textarea>
+      </div>
+    </section>
+  </form>
+</ion-content>
+
+<ion-footer class="cash-footer">
+  <ion-toolbar>
+    <div class="cash-footer-actions">
+      <small class="cash-error" role="alert" *ngIf="cashForm.touched && cashForm.invalid">
+        {{ cashForm.controls['tractor_id'].invalid || cashForm.controls['store_id'].invalid
+          ? 'The selected tractor must have an ID and an assigned store.'
+          : 'Complete the required fields before saving.' }}
+      </small>
+      <button class="cash-save-btn" type="button" (click)="save()">Save</button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

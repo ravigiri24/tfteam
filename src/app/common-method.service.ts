@@ -60,6 +60,7 @@ import { TractorCashHistoryComponent } from './finance-department/finance-dashbo
 import { AllotStoreComponent } from './shared-components/allot-store/allot-store.component';
 import { OutwardTransportComponent } from './transport-management/outward-transport/outward-transport.component';
 import { OutwardHistoryComponent } from './transport-management/outward-history/outward-history.component';
+import { ReceivingCashComponent } from './tm-account/tm-account-tractor-list/receiving-cash/receiving-cash.component';
 @Injectable({
   providedIn: 'root',
 })
@@ -279,6 +280,9 @@ export class CommonMethodService {
  }
  else if (e?.button?.name == 'Start Outward') {
     await  this.OutwardTransportComponent(e?.tractor);
+ }
+  else if (e?.button?.name == 'Received Cash') {
+    await  this.receivedCash(e?.tractor);
  }
  
 
@@ -1203,6 +1207,24 @@ export class CommonMethodService {
     const { data, role } = await modal.onWillDismiss();
     console.log('role', role);
     if (data) {
+      this.reloadMethod = true;
+    }
+  }
+    async receivedCash(tractorDetails:any, readOnly = false) {
+    this.reloadMethod=false
+    const modal = await this.modalCtrl.create({
+      component: ReceivingCashComponent,
+
+      cssClass: 'custom-modal',
+      componentProps: {
+        tractorDetails: tractorDetails,
+       
+      },
+    });
+    await modal.present();
+    const { data, role } = await modal.onWillDismiss();
+    if (data) {
+  
       this.reloadMethod = true;
     }
   }

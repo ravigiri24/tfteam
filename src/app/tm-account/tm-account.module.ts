@@ -21,12 +21,14 @@ import { TmAccountRoutingModule } from './tm-account.routing.module';
 import { TmAccountFooterComponent } from './tm-account-footer/tm-account-footer.component';
 import { TmAccountDashboardComponent } from './tm-account-dashboard/tm-account-dashboard.component';
 import { TmAccountTractorListComponent } from './tm-account-tractor-list/tm-account-tractor-list.component';
+import { ReceivingCashComponent } from './tm-account-tractor-list/receiving-cash/receiving-cash.component';
 @NgModule({
   declarations: [
 TmAccountComponent,
 TmAccountFooterComponent,
 TmAccountDashboardComponent,
-TmAccountTractorListComponent
+TmAccountTractorListComponent,
+ReceivingCashComponent
 
     
   ],
