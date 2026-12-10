@@ -95,6 +95,7 @@ import { ViewApprovalsComponent } from './notification-pop-up/view-approvals/vie
 import { FinanceReportDetailsComponent } from '../finance-department/finance-dashboard/finance-report-details/finance-report-details.component';
 import { PayoutReportDetailsComponent } from '../finance-department/finance-dashboard/payout-report-details/payout-report-details.component';
 import { AddCashTractorComponent } from './add-cash-tractor/add-cash-tractor.component';
+import { CreatePassKeyComponent } from './create-pass-key/create-pass-key.component';
 import { DatePipe } from '@angular/common';
 import { TractorCashHistoryComponent } from '../finance-department/finance-dashboard/store-wise-cash/tractor-cash-history/tractor-cash-history.component';
 import { DeleteCashReasonComponent } from './delete-cash-reason/delete-cash-reason.component';
@@ -202,6 +203,7 @@ import { TransactionHistoryAccountComponent } from './transaction-history-accoun
     FinanceReportDetailsComponent,
     PayoutReportDetailsComponent,
     AddCashTractorComponent,
+    CreatePassKeyComponent,
     TractorCashHistoryComponent,
     DeleteCashReasonComponent,
     StoreTransactionComponent,

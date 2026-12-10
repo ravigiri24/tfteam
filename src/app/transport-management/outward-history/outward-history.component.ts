@@ -96,4 +96,5 @@ tractorDetails:any
   close() {
     return this.modalCtrl.dismiss(undefined, 'cancel');
   }
+  
 }

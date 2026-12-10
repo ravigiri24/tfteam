@@ -1,0 +1,25 @@
+<app-common-header title="Create Pass Key" listColorClass="fourthColor" [showCount]="false"
+  [headerDisplayArray]="headerActions" (actionEventHeader)="dismiss()">
+</app-common-header>
+
+<ion-content class="cash-content">
+  <form [formGroup]="form" class="cash-form" (ngSubmit)="save()">
+    <section class="cash-card" aria-label="Pass key details">
+      <div class="global_input_block cash-input-block">
+        <ion-input label="Password" fill="outline" labelPlacement="stacked" type="password"
+          autocomplete="current-password" formControlName="password"></ion-input>
+      </div>
+      <div class="global_input_block cash-input-block">
+        <ion-input label="Pass Key" fill="outline" labelPlacement="stacked" type="password"
+          autocomplete="new-password" formControlName="passKey"></ion-input>
+      </div>
+      <div class="global_input_block cash-input-block">
+        <ion-input label="Confirm Pass Key" fill="outline" labelPlacement="stacked" type="password"
+          autocomplete="new-password" formControlName="confirmPassKey"></ion-input>
+      </div>
+      <div class="cash-footer-actions">
+        <ion-button type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Save' }}</ion-button>
+      </div>
+    </section>
+  </form>
+</ion-content>

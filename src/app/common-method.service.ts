@@ -61,6 +61,7 @@ import { AllotStoreComponent } from './shared-components/allot-store/allot-store
 import { OutwardTransportComponent } from './transport-management/outward-transport/outward-transport.component';
 import { OutwardHistoryComponent } from './transport-management/outward-history/outward-history.component';
 import { ReceivingCashComponent } from './tm-account/tm-account-tractor-list/receiving-cash/receiving-cash.component';
+import { CreatePassKeyComponent } from './shared-components/create-pass-key/create-pass-key.component';
 @Injectable({
   providedIn: 'root',
 })
@@ -284,6 +285,9 @@ export class CommonMethodService {
   else if (e?.button?.name == 'Received Cash') {
     await  this.receivedCash(e?.tractor);
  }
+    else if (e?.button?.name === 'Create Pass Key') {
+      await this.createPassKey();
+    }
  
 
   }
@@ -1210,6 +1214,16 @@ export class CommonMethodService {
       this.reloadMethod = true;
     }
   }
+  async createPassKey() {
+    const modal = await this.modalCtrl.create({
+      component: CreatePassKeyComponent,
+      cssClass: 'custom-modal',
+      backdropDismiss: false,
+    });
+    await modal.present();
+    await modal.onWillDismiss();
+  }
+
     async receivedCash(tractorDetails:any, readOnly = false) {
     this.reloadMethod=false
     const modal = await this.modalCtrl.create({
