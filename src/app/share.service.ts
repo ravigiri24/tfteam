@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { LoadingController } from '@ionic/angular';
+import { LoadingController, ModalController } from '@ionic/angular';
 import { ToastController } from '@ionic/angular';
 import { AlertController } from '@ionic/angular';
 import { BehaviorSubject, Observable } from 'rxjs';
+import { CreatePassKeyComponent } from './shared-components/create-pass-key/create-pass-key.component';
+import { EnterPasskeyComponent } from './shared-components/enter-passkey/enter-passkey.component';
 import {
   FormGroup,
   FormControl,
@@ -31,6 +33,7 @@ export class ShareService {
     private toastController: ToastController,
     private alertController: AlertController,
     private fb: FormBuilder,
+    private modalCtrl:ModalController
   ) {}
   set_staff_detail_session(data: any) {
     localStorage.setItem('userDetails', JSON.stringify(data));
@@ -174,11 +177,11 @@ export class ShareService {
   get_staff() {
     return localStorage.getItem('userDetails') || null;
   }
-  async presentToast(msg: any) {
+  async presentToast(msg: any, position: 'top' | 'bottom' = 'bottom') {
     const toast = await this.toastController.create({
       message: msg,
       duration: 1500,
-      position: 'bottom',
+      position,
     });
 
     await toast.present();
@@ -209,6 +212,17 @@ export class ShareService {
       storeId: selectedStore,
     };
   }
+//   getAuthorizationSession() {
+//   const session = localStorage.getItem('authorizationSession');
+
+//   return session ? JSON.parse(session) : null;
+// }
+
+getAuthorizationSession() {
+  const session = localStorage.getItem('authorizationSession');
+
+  return session ? JSON.parse(session)?.session_key ?? null : null;
+}
   getStaffCOde(name: any) {
     let rand = Math.floor(10000 + Math.random() * 90000);
     let uniqueNum = Date.now();
@@ -227,6 +241,7 @@ export class ShareService {
     });
     return tractorList;
   }
+
    filterByBrandFindings(list: any = [], selectedBrand: any = []) {
     let tractorList: any = [];
     list?.forEach((f: any) => {
@@ -538,6 +553,36 @@ export class ShareService {
     });
     this.spinnerPopup.present();
   }
+    async createPassKey() {
+      const modal = await this.modalCtrl.create({
+        component: CreatePassKeyComponent,
+        cssClass: 'custom-modal',
+        backdropDismiss: false,
+      });
+      await modal.present();
+      await modal.onWillDismiss();
+    }
+  
+  async enterPassKey(): Promise<boolean> {
+
+  const modal = await this.modalCtrl.create({
+    component: EnterPasskeyComponent,
+    cssClass: 'custom-modal',
+    backdropDismiss: false,
+  });
+
+  const dismissed = modal.onDidDismiss();
+
+  await modal.present();
+
+  const { role } = await dismissed;
+
+  if (role === 'create-pass-key') {
+    await this.createPassKey();
+  }
+
+  return role === 'confirm';
+}
   getDataRowObj(src: any, isImage: any, images: any, rowCode: any) {
     let staffDetails: any = this.get_staff();
     //console.log('staffDetails', staffDetails);
@@ -614,6 +659,7 @@ export class ShareService {
             this.router.navigate([
               '/tm-account/tm-account-dashboard',
             ]);
+            this.enterPassKey()
           }
 
         } else {
@@ -672,6 +718,7 @@ export class ShareService {
             this.router.navigate([
               '/tm-account/tm-account-dashboard',
             ]);
+             this.enterPassKey()
           }
         }
       }

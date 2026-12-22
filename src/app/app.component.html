@@ -6,7 +6,8 @@
 <div *ngIf="showSplash" class="splash-screen">
   <img src="assets/images/tf_splash_screen.gif" alt="Tractor Factory" />
 </div>
-<ion-app *ngIf="!showSplash">
+<ion-app>
+  <ng-container *ngIf="!showSplash">
   <!-- <ion-header>
     <ion-toolbar>    
       <ion-title>Header</ion-title>
@@ -20,6 +21,7 @@
 
   <ion-router-outlet class="position-content"></ion-router-outlet>
   <app-loader-colorfull *ngIf="share?.globalLoading" class="page_loader"></app-loader-colorfull>
+  </ng-container>
   <!-- </ion-content> -->
   <!-- <ion-tabs>
     <ion-tab-bar slot="bottom">

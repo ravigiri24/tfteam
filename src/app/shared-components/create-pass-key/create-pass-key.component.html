@@ -1,25 +1,72 @@
-<app-common-header title="Create Pass Key" listColorClass="fourthColor" [showCount]="false"
-  [headerDisplayArray]="headerActions" (actionEventHeader)="dismiss()">
-</app-common-header>
+<ion-header class="cash-header">
+  <ion-toolbar>
+    <ion-title class="cash-title">
+      <div class="cash-title-layout">
+        <span class="cash-title-icon" aria-hidden="true"><ion-icon name="key-outline"></ion-icon></span>
+        <span class="cash-title-copy"><strong>Create Pass Key</strong></span>
+      </div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <button class="cash-close-btn" type="button" (click)="dismiss()" [disabled]="saving" aria-label="Close">
+        <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
 
-<ion-content class="cash-content">
-  <form [formGroup]="form" class="cash-form" (ngSubmit)="save()">
+<main class="passkey-body">
+  <form id="create-pass-key-form" [formGroup]="form" class="cash-form" (ngSubmit)="save()" (ionInput)="saveError = ''">
     <section class="cash-card" aria-label="Pass key details">
       <div class="global_input_block cash-input-block">
         <ion-input label="Password" fill="outline" labelPlacement="stacked" type="password"
-          autocomplete="current-password" formControlName="password"></ion-input>
+          autocomplete="current-password" required formControlName="password"></ion-input>
+        <small class="cash-error" *ngIf="form.controls['password'].touched && form.controls['password'].hasError('required')">
+          Password is required.
+        </small>
       </div>
+
       <div class="global_input_block cash-input-block">
-        <ion-input label="Pass Key" fill="outline" labelPlacement="stacked" type="password"
-          autocomplete="new-password" formControlName="passKey"></ion-input>
+        <ion-input #passKeyInput label="Pass Key" fill="outline" labelPlacement="stacked" type="password"
+          inputmode="numeric" autocomplete="new-password" required formControlName="passKey"
+          (ionInput)="keepPassKeyDigits(passKeyInput, 'passKey')"></ion-input>
+        <small class="cash-error" *ngIf="form.controls['passKey'].touched && form.controls['passKey'].hasError('required')">
+          Pass key is required.
+        </small>
+        <small class="cash-error" *ngIf="form.controls['passKey'].touched && form.controls['passKey'].hasError('pattern')">
+          Pass key must be exactly 6 digits.
+        </small>
       </div>
+
       <div class="global_input_block cash-input-block">
-        <ion-input label="Confirm Pass Key" fill="outline" labelPlacement="stacked" type="password"
-          autocomplete="new-password" formControlName="confirmPassKey"></ion-input>
-      </div>
-      <div class="cash-footer-actions">
-        <ion-button type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Save' }}</ion-button>
+        <ion-input #confirmPassKeyInput label="Confirm Pass Key" fill="outline" labelPlacement="stacked"
+          type="password" inputmode="numeric" autocomplete="new-password" required formControlName="confirmPassKey"
+          (ionInput)="keepPassKeyDigits(confirmPassKeyInput, 'confirmPassKey')"></ion-input>
+        <ng-container *ngIf="form.controls['confirmPassKey'] as confirmation">
+          <small class="cash-error" *ngIf="confirmation.touched && confirmation.hasError('required')">
+            Confirm pass key is required.
+          </small>
+          <small class="cash-error" *ngIf="confirmation.touched && confirmation.hasError('pattern')">
+            Confirm pass key must be exactly 6 digits.
+          </small>
+          <small class="cash-error" *ngIf="confirmation.touched && confirmation.valid &&
+            form.controls['passKey'].valid && confirmation.value !== form.controls['passKey'].value">
+            Pass keys do not match.
+          </small>
+        </ng-container>
       </div>
     </section>
   </form>
-</ion-content>
+</main>
+
+<ion-footer class="cash-footer">
+  <div *ngIf="saveError" class="save-error" role="alert">{{ saveError }}</div>
+  <ion-toolbar>
+    <div class="cash-footer-actions">
+      <button class="cash-cancel-btn" type="button" (click)="dismiss()" [disabled]="saving">Cancel</button>
+      <button class="cash-save-btn" type="submit" form="create-pass-key-form" [disabled]="saving">
+        <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+        {{ saving ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </ion-toolbar>
+</ion-footer>

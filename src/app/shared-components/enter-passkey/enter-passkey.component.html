@@ -1,0 +1,51 @@
+<app-create-pass-key *ngIf="creatingPassKey; else enterKey" [embedded]="true"
+  (finished)="finishCreation($event)"></app-create-pass-key>
+
+<ng-template #enterKey>
+  <ion-header class="cash-header">
+    <ion-toolbar>
+      <ion-title class="cash-title">
+        <div class="cash-title-layout">
+          <span class="cash-title-icon" aria-hidden="true"><ion-icon name="key-outline"></ion-icon></span>
+          <span class="cash-title-copy"><strong>Enter Pass Key</strong></span>
+        </div>
+      </ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <main class="passkey-body">
+    <form id="enter-passkey-form" [formGroup]="form" class="cash-form" (ngSubmit)="confirm()">
+      <section class="cash-card" aria-label="Pass key verification">
+        <div class="global_input_block cash-input-block">
+          <ion-input #passKeyInput label="Pass Key" fill="outline" labelPlacement="stacked" type="password"
+            inputmode="numeric" required formControlName="passKey" (ionInput)="keepPassKeyDigits(passKeyInput)">
+          </ion-input>
+          <div class="passkey-error" aria-live="polite">
+            <small class="cash-error" *ngIf="form.controls.passKey.touched && form.controls.passKey.hasError('required')">
+              Pass key is required.
+            </small>
+            <small class="cash-error" *ngIf="form.controls.passKey.touched && form.controls.passKey.hasError('pattern')">
+              Pass key must be exactly 6 digits.
+            </small>
+          </div>
+        </div>
+        <button type="button" class="cash-cancel-btn forgot-button" [disabled]="verifying"
+          (click)="createPassKey()">Forgot pass key?</button>
+      </section>
+    </form>
+  </main>
+
+  <ion-footer class="cash-footer">
+    <ion-toolbar>
+      <div class="cash-footer-actions">
+        <button class="cash-cancel-btn" type="button" [disabled]="verifying"
+          (click)="confirmLogout()">Logout</button>
+        <button class="cash-save-btn" type="submit" form="enter-passkey-form"
+          [disabled]="verifying">
+          <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+          {{ verifying ? 'Verifying…' : 'Confirm' }}
+        </button>
+      </div>
+    </ion-toolbar>
+  </ion-footer>
+</ng-template>

@@ -1,0 +1,38 @@
+<app-common-header title="Received Cash" listColorClass="fourthColor" [showCount]="false"
+  [headerDisplayArray]="headerActions" (actionEventHeader)="dismiss()">
+</app-common-header>
+
+<ion-content class="tfd-content">
+  <section class="tfd-summary-card" aria-label="Tractor payments">
+    <div class="tfd-cash-receipts-heading">
+      <span><strong>TF Code: {{ tractorDetails?.registractionNo || tractorDetails?.id }}</strong>
+        <small>Payment history</small></span>
+      <button class="tfd-cash-add-btn" type="button" (click)="receive()" [disabled]="loading || !tractorDetails?.id">
+        <ion-icon name="add-outline"></ion-icon>Receive
+      </button>
+    </div>
+    <p class="cash-state" *ngIf="loading" role="status">Loading payments...</p>
+    <div class="cash-state" *ngIf="error" role="alert">
+      {{ error }}
+      <button *ngIf="tractorDetails?.id" class="tfd-cash-add-btn" type="button" (click)="getCashList()">Retry</button>
+    </div>
+    <ng-container *ngIf="!loading && !error">
+      <div class="tfd-cash-total-row"><span>Total Received</span><strong>₹{{ total | number:'1.0-2' }}</strong></div>
+      <p class="cash-state" *ngIf="!payments.length">No payments received for this tractor.</p>
+      <article class="tfd-cash-receipt-row" *ngFor="let payment of payments; let i = index">
+        <span class="tfd-cash-receipt-number">{{ i + 1 }}</span>
+        <div class="tfd-cash-receipt-value"><small>Amount</small><strong>₹{{ payment.received_amount | number:'1.0-2' }}</strong></div>
+        <div class="tfd-cash-receipt-value"><small>Received Date</small><strong>{{ payment.receiving_date }}</strong></div>
+        <div class="tfd-cash-receipt-value"><small>Payment Mode</small><strong>{{ payment.payment_mode }}</strong></div>
+        <div class="tfd-cash-receipt-value tfd-cash-receipt-remark"><small>Payment Type</small><strong>{{ payment.payment_type }}</strong></div>
+        <div class="tfd-cash-receipt-value tfd-cash-receipt-remark" *ngIf="payment.customerName || payment.mobileNo">
+          <small>Customer</small><strong>{{ payment.customerName }} {{ payment.mobileNo }}</strong>
+        </div>
+        <div class="tfd-cash-receipt-value tfd-cash-receipt-remark"><small>Received By</small><strong>{{ payment.receivedByName || payment.received_by }}</strong></div>
+        <div class="tfd-cash-receipt-value tfd-cash-receipt-remark"><small>Punch By</small><strong>{{ payment.punchBy || '-' }}</strong></div>
+        <div class="tfd-cash-receipt-value tfd-cash-receipt-remark" *ngIf="payment.paymentDetail"><small>Payment Details</small><strong>{{ payment.paymentDetail }}</strong></div>
+        <div class="tfd-cash-receipt-value tfd-cash-receipt-remark"><small>Remarks</small><strong>{{ payment.remarks }}</strong></div>
+      </article>
+    </ng-container>
+  </section>
+</ion-content>

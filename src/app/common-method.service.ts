@@ -60,8 +60,9 @@ import { TractorCashHistoryComponent } from './finance-department/finance-dashbo
 import { AllotStoreComponent } from './shared-components/allot-store/allot-store.component';
 import { OutwardTransportComponent } from './transport-management/outward-transport/outward-transport.component';
 import { OutwardHistoryComponent } from './transport-management/outward-history/outward-history.component';
-import { ReceivingCashComponent } from './tm-account/tm-account-tractor-list/receiving-cash/receiving-cash.component';
+import { ReceivedCashStoreListComponent } from './shared-components/received-cash-store-list/received-cash-store-list.component';
 import { CreatePassKeyComponent } from './shared-components/create-pass-key/create-pass-key.component';
+import { EnterPasskeyComponent } from './shared-components/enter-passkey/enter-passkey.component';
 @Injectable({
   providedIn: 'root',
 })
@@ -282,11 +283,14 @@ export class CommonMethodService {
  else if (e?.button?.name == 'Start Outward') {
     await  this.OutwardTransportComponent(e?.tractor);
  }
-  else if (e?.button?.name == 'Received Cash') {
-    await  this.receivedCash(e?.tractor);
+  else if (e?.button?.action === 'ReceivedCash' || e?.button?.name === 'Received Cash') {
+    await this.receivedCash(e.tractor);
  }
     else if (e?.button?.name === 'Create Pass Key') {
       await this.createPassKey();
+    }
+    else if (e?.button?.name === 'Enter Pass Key') {
+      await this.enterPassKey();
     }
  
 
@@ -1224,22 +1228,31 @@ export class CommonMethodService {
     await modal.onWillDismiss();
   }
 
-    async receivedCash(tractorDetails:any, readOnly = false) {
-    this.reloadMethod=false
+  async enterPassKey(): Promise<boolean> {
     const modal = await this.modalCtrl.create({
-      component: ReceivingCashComponent,
-
+      component: EnterPasskeyComponent,
       cssClass: 'custom-modal',
-      componentProps: {
-        tractorDetails: tractorDetails,
-       
-      },
+      backdropDismiss: false,
+    });
+    const dismissed = modal.onDidDismiss();
+    await modal.present();
+    const { role } = await dismissed;
+    if (role === 'create-pass-key') {
+      await this.createPassKey();
+    }
+    return role === 'confirm';
+  }
+
+  async receivedCash(tractorDetails: ReceivedCashStoreListComponent['tractorDetails']) {
+    this.reloadMethod = false;
+    const modal = await this.modalCtrl.create({
+      component: ReceivedCashStoreListComponent,
+      cssClass: 'custom-modal',
+      componentProps: { tractorDetails },
+      backdropDismiss: false,
     });
     await modal.present();
-    const { data, role } = await modal.onWillDismiss();
-    if (data) {
-  
-      this.reloadMethod = true;
-    }
+    const { role } = await modal.onDidDismiss();
+    this.reloadMethod = role === 'confirm';
   }
 }

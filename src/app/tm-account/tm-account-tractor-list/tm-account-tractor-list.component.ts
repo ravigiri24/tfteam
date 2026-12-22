@@ -12,7 +12,6 @@ import { Router } from '@angular/router';
 import { CommonMethodService } from 'src/app/common-method.service';
 import { SearchTractorWithTfCodeComponent } from 'src/app/shared-components/search-tractor-with-tf-code/search-tractor-with-tf-code.component';
 import { GlobalFilterTractorComponent } from 'src/app/shared-components/global-filter-tractor/global-filter-tractor.component';
-import { ReceivingCashComponent } from './receiving-cash/receiving-cash.component';
 @Component({
   selector: 'app-tm-account-tractor-list',
   templateUrl: './tm-account-tractor-list.component.html',
@@ -34,7 +33,7 @@ export class TmAccountTractorListComponent  implements OnInit {
     this.resetFilterVal();
 
     this.getBrandList();
-    this.getAllotStoreToAssignStaff();
+  
   }
   showDateFilter=false
   storesList: any = [];
@@ -44,9 +43,10 @@ export class TmAccountTractorListComponent  implements OnInit {
 
     //obj.staff_id = this.staffDetails?.id;
     obj.staff_id = this.share?.getStaffCloneId(this.staffDetails);
+    obj.session_key = this.share?.getAuthorizationSession();
     
     this.share.showLoading('Loading...');
-    this.api.postapi('getAllotedToStaffStore', obj).subscribe(
+    this.api.postapi('getAllotedToStaffStoreSession', obj).subscribe(
       (res: any) => {
         this.storesList = res.data;
       //  this.share?.spinner?.dismiss();
@@ -85,9 +85,10 @@ export class TmAccountTractorListComponent  implements OnInit {
     // }
     let obj: any = this.share.getListObj('warehouselocation', false, [], true);
     obj.storeId = this.staffDetails?.storeId;
+    obj.session_key = this.share.getAuthorizationSession();
     this.share.showLoading('Loading...');
     setTimeout(() => {
-      this.api.postapi('getList', obj).subscribe(
+      this.api.postapi('getDataListSession', obj).subscribe(
         (res: any) => {
            this.warehouseList = res?.data;
           this.warehouseList = this.warehouseList.reverse();
@@ -207,86 +208,117 @@ export class TmAccountTractorListComponent  implements OnInit {
   }
     totalListCount=0
     showData=false
-getDataByFilter(loader:any,listType:any='UP'){
-  // this.share.totalCount=0
- let staffDetails: any = this.share.get_staff();
- this.staffDetails = JSON.parse(staffDetails);
- let brandList:any=[]
- this.selectedBrand?.forEach((f:any)=>{
-  brandList.push(f?.id)
- })
-  let listBy=[{filter:this.listBy}]
-  let brand=[{filter:"ALL"}]
-  let obj:any={
-    listBy:listBy,
-    filterBy:[{filter:this.filterBy}],
-    brand:brand,
-    lower:this.lower,
-    checkedAll:this.checkedAll,
-    listType:listType,
+getDataByFilter(loader: any, listType: any = 'UP') {
 
-    brandList:brandList,
-    upper:this.upper,
-    
-    yearChecked:this.yearChecked,
-     operate: this.staffDetails?.staffCode,
-      store_id: this.selectedStore,
-    
+  let staffDetails: any = this.share.get_staff();
+  this.staffDetails = JSON.parse(staffDetails);
 
+  let brandList: any = [];
+
+  this.selectedBrand?.forEach((f: any) => {
+    brandList.push(f?.id);
+  });
+
+  let listBy = [{ filter: this.listBy }];
+  let brand = [{ filter: "ALL" }];
+
+  let obj: any = {
+    listBy: listBy,
+    filterBy: [{ filter: this.filterBy }],
+    brand: brand,
+    lower: this.lower,
+    checkedAll: this.checkedAll,
+    listType: listType,
+    brandList: brandList,
+    upper: this.upper,
+    yearChecked: this.yearChecked,
+    session_key: this.share.getAuthorizationSession(),
+    store_id: this.selectedStore
+  };
+
+  if (loader) {
+    this.share.showLoading('Loading...', 1000);
   }
-    if (loader) {
-      this.share.showLoading('Loading...', 1000);
+
+  let takingTime = true;
+  this.showData = false;
+
+  setTimeout(() => {
+    if (takingTime) {
+      this.share.presentToast('Taking Time,Please Wait...');
     }
-    //this.alltractorList = [];
-    let takingTime = true;
-    this.showData=false
-    setTimeout(() => {
-      if (takingTime) {
-        this.share.presentToast('Taking Time,Please Wait...');
-      }
-    }, 2000);
-   
-    
-    this.api.postapi('getTractorsListStoreWiseFilerWise', obj).subscribe(
-      (res: any) => {
-      //  this.alltractorList = res?.data;
-        this.allTractorsSrcList = res?.data?.tractorList;
-  
-   let responsData=res?.data?.tractorList
-   this.totalListCount=res?.data?.totalDataCount
-    this.share.totalCount=res?.data?.totalDataCount
-        if(listType=='UP'){
-     this.alltractorList = responsData;
-        }else{
-                 if (this.alltractorList?.length < this.share.totalCount) {
-        this.alltractorList = [...this.alltractorList, ...responsData];
-     }
+  }, 2000);
+
+  this.api.postapi('getTractorsListStoreWiseFilerWiseSession', obj).subscribe(
+
+    async (res: any) => {
+
+      takingTime = false;
+
+      // SESSION EXPIRED
+      if (res?.msg == 'Session Expired') {
+
+        await this.share.spinner.dismiss('active_one');
+
+        const pass = await this.share.enterPassKey();
+
+        if (pass === true) {
+
+          // Retry API with fresh session key
+          this.getDataByFilter(loader, listType);
+
+        } else {
+          this.showData = true;
         }
-      
-       this.putImage();
+
+        return;
+      }
+
+      // EXISTING BUSINESS LOGIC
+      if (res?.status == true) {
+
+        this.allTractorsSrcList = res?.data?.tractorList;
+
+        let responsData = res?.data?.tractorList;
+
+        this.totalListCount = res?.data?.totalDataCount;
+        this.share.totalCount = res?.data?.totalDataCount;
+
+        if (listType == 'UP') {
+
+          this.alltractorList = responsData;
+
+        } else {
+
+          if (this.alltractorList?.length < this.share.totalCount) {
+
+            this.alltractorList = [
+              ...this.alltractorList,
+              ...responsData
+            ];
+
+          }
+        }
+
+        this.putImage();
         this.traceTractorPosition();
-this.showData=true
-    // if (responsData?.length > 30) {
-    //   this.alltractorList = responsData.slice(0, 30);
-    //   this.holddingList = responsData.slice(30, responsData?.length);
-    // } else {
-    //   this.alltractorList = responsData;
-    //   this.holddingList = [];
-    // }
-        setTimeout(() => {
-          this.share.spinner.dismiss('active_one');
-        }, 0);
+      }
 
-        // this.newArivalsList=this.newArivalsList.filter((f:any)=>f?.tractor_status=='NEW_ARRIVAL')
-        takingTime = false;
-    //    this.filterActiveAndFilterBy();
+      this.showData = true;
 
-        //this.sortByFilter()
+      setTimeout(() => {
+        this.share.spinner.dismiss('active_one');
+      }, 0);
 
-        //this.backupList = res.data;
-      },
-      (error: any) => {},
-    );
+    },
+
+    (error: any) => {
+      takingTime = false;
+      this.showData = true;
+      this.share.spinner.dismiss('active_one');
+    }
+
+  );
 }
   traceTractorPosition() {
     this.alltractorList?.forEach((tractor: any) => {
@@ -602,15 +634,6 @@ this.showData=true
     registractionNo: null,
   };
   async actionEventCall(e: any) {
-    if (e?.button?.action === 'receivingCash') {
-      const modal = await this.modalCtrl.create({
-        component: ReceivingCashComponent,
-        componentProps: { tractorDetails: e.tractor },
-        cssClass: 'midium-model',
-      });
-      await modal.present();
-      return;
-    }
     await this.commonMethod.actionEventCall(e, {
       optionsUploadButtonArray: [],
     });
@@ -628,32 +651,51 @@ this.showData=true
   }
   brandList: any = [];
   //selectedBrand: any;
-  getBrandList(loader: any = false) {
-    let staffDetails: any = this.share.get_staff();
+getBrandList(loader: any = false) {
 
-    this.staffDetails = JSON.parse(staffDetails);
-    //if(loader){
-    this.share.showLoading('Loading...');
-    // }
-    let obj: any = this.share.getListObj('brand', false, [], true);
-    obj.storeId = this.staffDetails?.storeId;
+  let staffDetails: any = this.share.get_staff();
 
-    setTimeout(() => {
-      this.api.postapi('getList', obj).subscribe(
-        (res: any) => {
+  this.staffDetails = JSON.parse(staffDetails);
+
+  this.share.showLoading('Loading...');
+
+  let obj: any = this.share.getListObj('brand', false, [], true);
+
+  obj.storeId = this.staffDetails?.storeId;
+  obj.session_key = this.share.getAuthorizationSession();
+
+  setTimeout(() => {
+
+    this.api.postapi('getDataListSession', obj).subscribe(
+
+      async (res: any) => {
+        this.share.spinner.dismiss('active_one');
+        if (res?.status == true) {
+
           this.brandList = res?.data;
           this.brandList = this.brandList.reverse();
+         this.getAllotStoreToAssignStaff();
 
-          // console.log('  this.brandList', this.brandList);
-          // if (!loader) {
-          //   this.selectedBrand = this.brandList[0]?.id;
+        } else if (res?.msg == 'Session Expired') {
+   this.share.presentToast("Session Expired...")
+          const pass = await this.share.enterPassKey();
 
-          // }
-        },
-        (error: any) => {},
-      );
-    }, 0);
-  }
+          if (pass === true) {
+
+            // Retry API with new session key
+            this.getBrandList(loader);
+              
+
+          }
+        }
+      },
+
+      (error: any) => {}
+
+    );
+
+  }, 0);
+}
   getListByBrand() {
     console.log('getListByBrand', this.selectedBrand);
     this.getTractorList(true);
