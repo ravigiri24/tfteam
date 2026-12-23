@@ -16,12 +16,14 @@ export class ReceivedCashStoreComponent implements OnInit {
   readonly form = new FormGroup({
     tractor_id: new FormControl<number | null>(null, Validators.required),
     store_id: new FormControl<number | null>(null, Validators.required),
+    punchBy: new FormControl<number | null>(null, Validators.required),
     customerName: new FormControl('', Validators.maxLength(100)),
     mobileNo: new FormControl('', Validators.pattern(/^\d{10}$/)),
     received_amount: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01)]),
     payment_mode: new FormControl('', Validators.required),
     payment_type: new FormControl('', Validators.required),
     receiving_date: new FormControl('', Validators.required),
+
     received_by: new FormControl<number | null>(null, Validators.required),
     remarks: new FormControl('', [Validators.required, Validators.pattern(/\S/)]),
     paymentDetail: new FormControl(''),
@@ -39,9 +41,14 @@ export class ReceivedCashStoreComponent implements OnInit {
 
   ngOnInit() {
     const tractor = this.tractorDetails;
+    let staffDetails: any = this.share.get_staff();
+
+    let staffDetailsDetail = JSON.parse(staffDetails);
     this.form.patchValue({
       tractor_id: Number(tractor?.id) || null,
       store_id: Number(tractor?.store_id || tractor?.tractordetailadmin?.wareHouseLocation) || null,
+      punchBy: Number(staffDetailsDetail?.id) || null,
+
     });
     this.loadStaff();
   }
